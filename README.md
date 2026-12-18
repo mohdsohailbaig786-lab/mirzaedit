@@ -1,37 +1,60 @@
-# MirzaEdit v0.2 (3D anime)
+# MirzaEdit v0.3 (3D anime)
 
-Browser mein anime 3D scenes banayein — plain-JS tokenizer, parser aur tree-walking interpreter; Three.js 0.160.0 pinned.
+Browser mein anime 3D scenes banayein — plain-JS tokenizer/parser/tree-walking interpreter; Three.js 0.160.0 pinned.
 
 Live: https://mohdsohailbaig786-lab.github.io/mirzaedit/
 
-## v0.2 mein kya naya hai
-- AST source-span sync: original creator position/rotation/color aur existing transform/animate commands in-place update; rename references/attachments update. Naye commands aur function-generated edits append. Duplicate dependents hon to deletion remove command append karta hai.
-- Timeline: selected object par Add key at scrub; time, move/rotate XYZ, linear/ease-in/ease-out aur delete. Explicit step time optional; purana equally-spaced animate supported.
-- model(name,url,options): self-contained GLTF/GLB URL/file upload; transform, tint, rename/remove/duplicate aur root animation. models/crystal.gltf self-made CC0 sample hai (2 KB se kam); embedded sample bhi playground mein.
-- physics(name,{gravity:9.8,bounce:0.8,friction:0.2}): ground aur equal-mass sphere pair approximation. enabled:false off karta hai. Max 40 bodies; animated bodies kinematic.
-- define/call: parameterized command-array functions, sirf whitelisted 3D commands, no JS eval ya general-purpose loops.
-- Hair spiky/short/long, hairColor/eyeColor/outfitColor, rimIntensity; idle/wave/fight poses (discrete, not skeletal rigs).
-- Source-based JSON import/export; internal clipboard animation/effects attachments rebind karta hai.
+## Original anime character
 
-## Chhota example
+Default character() ab original procedural anime-inspired model hai: shaped jaw, original textured anime eyes/highlights/lashes, mouth/nose/ears, layered ribbon hair, elongated proportions, outfit, articulated upper/lower limbs. No third-party anime mesh is shipped. Yeh entirely self-made stylized anime character hai, external model file nahi. Production anime quality ka claim nahi. Original sample assets CC0; Three.js MIT.
+
 ```text
-scene("Crystal dojo");
-character("Aki",{hairStyle:"long",hairColor:"#4455ee",pose:"wave"});
-model("gem","./models/crystal.gltf",{position:[2,1,0]});
-animate("gem",{duration:4,loop:true,steps:[{time:2,rotate:[0,180,0],easing:"ease-in"},{time:4,rotate:[0,360,0],easing:"ease-out"}]});
-object("ball","sphere",{size:[0.5],position:[-2,4,0]});
-physics("ball",{bounce:0.8});
+scene("Sakura dojo",{background:"#bce0ef",shadows:false});
+character("Aki",{model:"anime",height:3.2,hairStyle:"long",hairColor:"#253b58",eyeColor:"#36b9d2",outfitColor:"#409f92"});
+animate("Aki",{preset:"walk",duration:1.4,loop:true});
+character("Retro",{model:"primitive",position:[-2,0,0],pose:"wave"});
 ```
 
-## Verification lab
-Playground mein Run self-tests: v0.1 ke 11 feature programs + 3 errors, total 26 assertions. Purani append-only assertion ko v0.2 AST-sync assertion se replace kiya hai; baqi feature coverage retained. Run v0.2 tests: 23 feature assertions + measured gravity/bounce behavior. Browser editing tests aur FPS results release report mein. PNG regression asli live renderer par test karein.
+model:"primitive" retains the legacy look. style:"realistic-anime" is an alias for the same procedural anime model, not a photorealism claim. Walk/run are generated in-place joint clips; jump includes vertical root motion. No IK/foot locking, facial expressions, lip-sync, weighted deformation, cloth/hair simulation or clip blending. Foot sliding can occur. Import a properly licensed self-contained GLB using model() for other avatars; raw VRM and automatic imported-rig retargeting are not included.
 
-## Limits / performance
-Model initial file max 2 MB; external resources ka total cap enforce nahi hota. Trusted self-contained GLB/embedded-buffer GLTF use karein, URL par CORS allowed ho. Draco/KTX decoders aur skeletal clip playback nahi. Tint textures/custom shader materials ko fully recolor nahi karta. Upload data URL editor/JSON mein embed hota hai: autosave storage quota apply, JSON import max 4 MB. Mobile recommendation <20k triangles, <1k textures; Fast quality shadows off aur pixel ratio 1.
+## Skeletal keyframes and timeline
 
-Physics approximate spheres hain, mesh solver nahi; dt capped, fast objects tunnel kar sakte hain. Friction ground tangential velocity par; scrub sirf animation ko rewind karta hai, physics ko nahi. JSON source round-trip hai, instant simulation-state checkpoint nahi.
+Joints (degrees XYZ): torso, head, leftUpperArm, leftLowerArm, rightUpperArm, rightLowerArm, leftUpperLeg, leftLowerLeg, rightUpperLeg, rightLowerLeg.
 
-Roman Urdu/Hinglish command reference, in-place vs append details aur examples live playground ke docs mein. v0.1 commands, editing history (50), VFX, orbit, local autosave, JSON/PNG export preserved.
+```text
+character("Hero");
+animate("Hero",{duration:2,loop:true,steps:[{time:1,joints:{leftLowerArm:[75,0,0]}},{time:2,joints:{leftLowerArm:[0,0,0]}}]});
+```
 
-## v0.3 candidates
-Better physics, skeletal animation rigs, asset library.
+Presets walk/run/jump work with code and timeline buttons. Timeline supports key add/time/move/rotate/easing/delete and per-key joint JSON. Original idle/wave/fight and root animate programs remain supported.
+
+## Physics v0.3
+
+```text
+object("ball","sphere",{size:[.25],position:[-3,2,0]});
+object("wall","box",{size:[.02,6,6],position:[0,3,0]});
+physics("ball",{radius:.25,mass:3,velocity:[20,0,0],bounce:.7});
+physics("wall",{static:true});
+```
+
+Up to160 bodies, adaptive1–8 substeps, mass-weighted sphere impulses; ground clamp and swept sphere versus expanded static world-AABB walls. Characters use a centered sphere approximation. Rotated walls are conservative AABBs; moving sphere-pair CCD and capsule/mesh collision are not implemented. Animated bodies are kinematic. Gravity/bounce/friction/radius/enabled still supported. Physics checkpoint buttons save/restore scene, body settings, transforms and velocities as JSON; restored checkpoint pauses. Ordinary scene JSON remains source-based.
+
+## Assets and performance
+
+Library lists original CC0 anime/primitive generators and four small bundled glTF gem variants: Crystal, Ruby, Emerald, Sunstone. Sky/material/preset insert buttons insert code. Custom valid GLB up to2MB can be added to browser localStorage; quota errors are friendly, Clear custom library frees its storage. No Draco/KTX decoders. URL loads require CORS. Existing model URL/file import, transform/tint/rename/remove/duplicate retained; imported skeletal clip playback not included.
+
+Particles capped at24 effects ×96 particles; reset/remove disposes scene resources; hidden-tab rendering pauses; model cache capped to12 with eviction; geometry/texture counters shown. Performance numbers belong to the measured release report, not guaranteed device specifications.
+
+## Verification
+
+Playground self-tests:26 original assertions +23 v0.2 assertions +26 v0.3 assertions. Anime tests add15 assertions via verification helper. Two original direct-child-count checks now count descendant meshes because the bone hierarchy reparents meshes; feature coverage retained. `?verify=all` runs the suites and records viewport/touch/overflow/control checks. `window.sl.profileVFX()` performs an opt-in600-second foreground profile sampling every5seconds into localStorage mirzaedit-v03-profile. Background/hidden samples are marked invalid for continuous foreground claims.
+
+Examples dropdown: Anime daylight walk, Anime aura guardian, skeletal walk/run,100-ball physics, four-asset garden, plus all v0.1/v0.2 examples.
+
+## Preserved language/editor
+
+scene/character/object(six shapes)/model; move/rotate/scale/setColor/rename/remove/duplicate; lights/camera orbit; animate duration/steps/loop/time/easing; fire/sparks/smoke/glow attach/remove; define/call parameterized 3D-only functions; print; AST-aware source-span editing with append fallback; timeline; JSON import/export; attachment clipboard; PNG export; undo/redo50; localStorage autosave; Hinglish line errors; mobile44px controls. No eval/general-purpose JavaScript. Model file2MB, scene JSON4MB, model recoloring limited.
+
+## Future
+
+More polished procedural anatomy, weighted deformation, facial expressions/blending, IK/foot planting, terrain and networking remain future work.
