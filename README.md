@@ -24,7 +24,7 @@ physics("ball",{bounce:0.8});
 ```
 
 ## Verification lab
-Playground mein Run self-tests: v0.1 ke 11 feature programs + 3 errors, total 26 assertions. Purani append-only assertion ko v0.2 AST-sync assertion se replace kiya hai; baqi feature coverage retained. Run v0.2 tests: 21 feature assertions + measured gravity/bounce behavior. Browser editing tests aur FPS results release report mein. PNG regression asli live renderer par test karein.
+Playground mein Run self-tests: v0.1 ke 11 feature programs + 3 errors, total 26 assertions. Purani append-only assertion ko v0.2 AST-sync assertion se replace kiya hai; baqi feature coverage retained. Run v0.2 tests: 23 feature assertions + measured gravity/bounce behavior. Browser editing tests aur FPS results release report mein. PNG regression asli live renderer par test karein.
 
 ## Limits / performance
 Model initial file max 2 MB; external resources ka total cap enforce nahi hota. Trusted self-contained GLB/embedded-buffer GLTF use karein, URL par CORS allowed ho. Draco/KTX decoders aur skeletal clip playback nahi. Tint textures/custom shader materials ko fully recolor nahi karta. Upload data URL editor/JSON mein embed hota hai: autosave storage quota apply, JSON import max 4 MB. Mobile recommendation <20k triangles, <1k textures; Fast quality shadows off aur pixel ratio 1.
